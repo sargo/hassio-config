@@ -50,19 +50,15 @@ if("Gas" in payload):
   attrs = hass.states.get('sensor.garage_gas').attributes
   hass.states.set('sensor.garage_gas', payload["Gas"], attrs)
 
-if("Vbat" in payload):
-  battery = int((payload["Vbat"]/1000 - 3.6) * 10000/56)
-  if battery > 100:
-      battery = 100
-  if battery < 0:
-      battery = 0
-
-  hass.states.set('sensor.thingy_battery', battery, {
-      'unit_of_measurement': '%',
-      'device_class': 'battery',
-      'friendly_name': 'Garaż - Bateria',
-      'icon': 'mdi:battery-50',
-  })
+#if("Vbat" in payload):
+#  battery = int((payload["Vbat"]/1000 - 3.6) * 10000/56)
+#  if battery > 100:
+#      battery = 100
+#  if battery < 0:
+#      battery = 0
+#
+#  attrs = hass.states.get('sensor.garage_battery').attributes
+#  hass.states.set('sensor.garage_battery', battery, attrs)
 
 if("Door" in payload):
   labels = {

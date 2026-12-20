@@ -1,0 +1,16 @@
+# Never commit secrets or runtime state
+secrets.yaml
+.storage/
+.cloud/
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.log.*
+*.bak-*
+backups/
+deps/
+tts/
+.cache/
+custom_components/
+www/community/

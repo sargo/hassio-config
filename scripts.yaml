@@ -4,26 +4,26 @@ play_audiobook:
   - service: media_player.play_media
     data:
       entity_id: media_player.googlehome7904
-      media_content_id: "{{ ['https://radionaukowe.pl/podcast-player/3042/jak-odpowiadac-na-dzieciece-pytania-odcinek-okolicznosciowy-na-dzien-dziecka-e45.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3072/czemu-woda-jest-przezroczysta-i-inne-pytania-w-1-odcinku-lamu.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3081/czy-ludzie-kiedys-poleca-na-jowisza.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3093/czy-mozemy-zabic-wszystkie-komary-lamu-odc-3.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3102/dlaczego-niebo-jest-niebieskie-i-jest-wysoko-lamu-odc-4.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3110/czy-przed-ludzmi-byla-inna-cywilizacja-lamu-odc-5.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3116/skad-sie-wzial-gatunek-ludzki-lamu-odc-6.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3119/jak-dzialaja-czarne-dziury-lamu-odc-7.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3131/jak-zrobily-sie-klocki-lamu-odc-8.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4124/jak-powstaje-zloto-jak-czlowiek-zmienia-klimat-dlaczego-w-lato-jest-cieplo-01-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3141/jak-stworzyl-sie-wszechswiat-czemu-sie-skonczy-lamu-odc-9.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4149/skad-sie-wziela-droga-mleczna-dlaczego-zyjemy-na-ziemi-04-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4140/dlaczego-mydlo-robi-banki-czy-platki-sniegu-sa-niepowtarzalne-03-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4164/dlaczego-ptaki-moga-byc-niebieskie-a-psy-nie-moga-jak-kameleony-zmieniaja-kolor-06-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4157/skad-sie-biora-siuski-dlaczego-jak-jest-goraco-to-nie-chce-sie-jesc-05-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4173/dlaczego-banknoty-maja-wartosc-skad-wynalazca-zegarka-wiedzial-ktora-godzina-08-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4171/jak-pajaki-chodza-po-suficie-czemu-psy-maja-mokre-nosy-07-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4185/jak-sie-tworzy-skora-skad-sie-biora-laskotki-co-to-jest-dna-09-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4200/jak-od-wilkow-moglo-powstac-tyle-ras-osob-jak-stworzyly-sie-dinozaury-kiedy-ludzie-wygina-10-lamu-2022.mp3']\
-        \ | random }}\n"
+      media_content_id: "{{ ['https://radionaukowe.pl/podcast-player/3042/jak-odpowiadac-na-dzieciece-pytania-odcinek-okolicznosciowy-na-dzien-dziecka-e45.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3072/czemu-woda-jest-przezroczysta-i-inne-pytania-w-1-odcinku-lamu.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3081/czy-ludzie-kiedys-poleca-na-jowisza.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3093/czy-mozemy-zabic-wszystkie-komary-lamu-odc-3.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3102/dlaczego-niebo-jest-niebieskie-i-jest-wysoko-lamu-odc-4.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3110/czy-przed-ludzmi-byla-inna-cywilizacja-lamu-odc-5.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3116/skad-sie-wzial-gatunek-ludzki-lamu-odc-6.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3119/jak-dzialaja-czarne-dziury-lamu-odc-7.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3131/jak-zrobily-sie-klocki-lamu-odc-8.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4124/jak-powstaje-zloto-jak-czlowiek-zmienia-klimat-dlaczego-w-lato-jest-cieplo-01-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3141/jak-stworzyl-sie-wszechswiat-czemu-sie-skonczy-lamu-odc-9.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4149/skad-sie-wziela-droga-mleczna-dlaczego-zyjemy-na-ziemi-04-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4140/dlaczego-mydlo-robi-banki-czy-platki-sniegu-sa-niepowtarzalne-03-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4164/dlaczego-ptaki-moga-byc-niebieskie-a-psy-nie-moga-jak-kameleony-zmieniaja-kolor-06-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4157/skad-sie-biora-siuski-dlaczego-jak-jest-goraco-to-nie-chce-sie-jesc-05-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4173/dlaczego-banknoty-maja-wartosc-skad-wynalazca-zegarka-wiedzial-ktora-godzina-08-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4171/jak-pajaki-chodza-po-suficie-czemu-psy-maja-mokre-nosy-07-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4185/jak-sie-tworzy-skora-skad-sie-biora-laskotki-co-to-jest-dna-09-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4200/jak-od-wilkow-moglo-powstac-tyle-ras-osob-jak-stworzyly-sie-dinozaury-kiedy-ludzie-wygina-10-lamu-2022.mp3']
+        | random }}\n"
       media_content_type: music
     entity_id: media_player.googlehome7904
   mode: single
@@ -54,26 +54,26 @@ albert_play_random_podcast:
   - service: media_player.play_media
     data:
       entity_id: media_player.pokoj_alberta
-      media_content_id: "{{ ['https://radionaukowe.pl/podcast-player/3042/jak-odpowiadac-na-dzieciece-pytania-odcinek-okolicznosciowy-na-dzien-dziecka-e45.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3072/czemu-woda-jest-przezroczysta-i-inne-pytania-w-1-odcinku-lamu.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3081/czy-ludzie-kiedys-poleca-na-jowisza.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3093/czy-mozemy-zabic-wszystkie-komary-lamu-odc-3.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3102/dlaczego-niebo-jest-niebieskie-i-jest-wysoko-lamu-odc-4.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3110/czy-przed-ludzmi-byla-inna-cywilizacja-lamu-odc-5.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3116/skad-sie-wzial-gatunek-ludzki-lamu-odc-6.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3119/jak-dzialaja-czarne-dziury-lamu-odc-7.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3131/jak-zrobily-sie-klocki-lamu-odc-8.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4124/jak-powstaje-zloto-jak-czlowiek-zmienia-klimat-dlaczego-w-lato-jest-cieplo-01-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/3141/jak-stworzyl-sie-wszechswiat-czemu-sie-skonczy-lamu-odc-9.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4149/skad-sie-wziela-droga-mleczna-dlaczego-zyjemy-na-ziemi-04-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4140/dlaczego-mydlo-robi-banki-czy-platki-sniegu-sa-niepowtarzalne-03-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4164/dlaczego-ptaki-moga-byc-niebieskie-a-psy-nie-moga-jak-kameleony-zmieniaja-kolor-06-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4157/skad-sie-biora-siuski-dlaczego-jak-jest-goraco-to-nie-chce-sie-jesc-05-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4173/dlaczego-banknoty-maja-wartosc-skad-wynalazca-zegarka-wiedzial-ktora-godzina-08-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4171/jak-pajaki-chodza-po-suficie-czemu-psy-maja-mokre-nosy-07-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4185/jak-sie-tworzy-skora-skad-sie-biora-laskotki-co-to-jest-dna-09-lamu22.mp3',\n\
-        \   'https://radionaukowe.pl/podcast-player/4200/jak-od-wilkow-moglo-powstac-tyle-ras-osob-jak-stworzyly-sie-dinozaury-kiedy-ludzie-wygina-10-lamu-2022.mp3']\
-        \ | random }}\n"
+      media_content_id: "{{ ['https://radionaukowe.pl/podcast-player/3042/jak-odpowiadac-na-dzieciece-pytania-odcinek-okolicznosciowy-na-dzien-dziecka-e45.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3072/czemu-woda-jest-przezroczysta-i-inne-pytania-w-1-odcinku-lamu.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3081/czy-ludzie-kiedys-poleca-na-jowisza.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3093/czy-mozemy-zabic-wszystkie-komary-lamu-odc-3.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3102/dlaczego-niebo-jest-niebieskie-i-jest-wysoko-lamu-odc-4.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3110/czy-przed-ludzmi-byla-inna-cywilizacja-lamu-odc-5.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3116/skad-sie-wzial-gatunek-ludzki-lamu-odc-6.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3119/jak-dzialaja-czarne-dziury-lamu-odc-7.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3131/jak-zrobily-sie-klocki-lamu-odc-8.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4124/jak-powstaje-zloto-jak-czlowiek-zmienia-klimat-dlaczego-w-lato-jest-cieplo-01-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/3141/jak-stworzyl-sie-wszechswiat-czemu-sie-skonczy-lamu-odc-9.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4149/skad-sie-wziela-droga-mleczna-dlaczego-zyjemy-na-ziemi-04-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4140/dlaczego-mydlo-robi-banki-czy-platki-sniegu-sa-niepowtarzalne-03-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4164/dlaczego-ptaki-moga-byc-niebieskie-a-psy-nie-moga-jak-kameleony-zmieniaja-kolor-06-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4157/skad-sie-biora-siuski-dlaczego-jak-jest-goraco-to-nie-chce-sie-jesc-05-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4173/dlaczego-banknoty-maja-wartosc-skad-wynalazca-zegarka-wiedzial-ktora-godzina-08-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4171/jak-pajaki-chodza-po-suficie-czemu-psy-maja-mokre-nosy-07-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4185/jak-sie-tworzy-skora-skad-sie-biora-laskotki-co-to-jest-dna-09-lamu22.mp3',\n
+        \  'https://radionaukowe.pl/podcast-player/4200/jak-od-wilkow-moglo-powstac-tyle-ras-osob-jak-stworzyly-sie-dinozaury-kiedy-ludzie-wygina-10-lamu-2022.mp3']
+        | random }}\n"
       media_content_type: music
     entity_id: media_player.pokoj_alberta
   mode: single
@@ -103,21 +103,21 @@ albert_play_random_podcast:
   sequence:
   - service: media_player.volume_set
     data:
-      entity_id: media_player.googlehome3855
       volume_level: 0.7
-    entity_id: media_player.googlehome3855
+    target:
+      entity_id: media_player.pokoj_alberta
   - service: media_player.play_media
     data:
-      entity_id: media_player.googlehome3855
       media_content_id: https://s3.eu-west-1.amazonaws.com/audio.lichota.pl/prosze-o-cisze.mp3
       media_content_type: music
-    entity_id: media_player.googlehome3855
+    target:
+      entity_id: media_player.pokoj_alberta
   - delay: 5
   - service: media_player.volume_set
     data:
-      entity_id: media_player.googlehome3855
       volume_level: 0.33
-    entity_id: media_player.googlehome3855
+    target:
+      entity_id: media_player.pokoj_alberta
   mode: single
 '1642876612731':
   alias: Albert - proszę się nie bić
@@ -208,21 +208,21 @@ albert_play_random_podcast:
   sequence:
   - service: media_player.volume_set
     data:
-      entity_id: media_player.googlehome9885
       volume_level: 0.7
-    entity_id: media_player.googlehome9885
+    target:
+      entity_id: media_player.googlehome7904
   - service: media_player.play_media
     data:
-      entity_id: media_player.googlehome9885
       media_content_id: https://s3.eu-west-1.amazonaws.com/audio.lichota.pl/prosze-o-cisze.mp3
       media_content_type: music
-    entity_id: media_player.googlehome9885
+    target:
+      entity_id: media_player.googlehome7904
   - delay: 5
   - service: media_player.volume_set
     data:
-      entity_id: media_player.googlehome9885
       volume_level: 0.33
-    entity_id: media_player.googlehome9885
+    target:
+      entity_id: media_player.googlehome7904
   mode: single
 '1642877182969':
   alias: Wiktor - proszę o spokój
@@ -314,3 +314,25 @@ close_garage_door:
   - service: rest_command.close_garage_door
     data: {}
   mode: single
+kuchnia_test:
+  alias: Kuchnia - test
+  sequence:
+  - data:
+      volume_level: 0.3
+    action: media_player.volume_set
+    target:
+      entity_id: media_player.googlehome8430
+  - data:
+      entity_id: media_player.googlehome8430
+      media_content_id: https://s3.eu-west-1.amazonaws.com/audio.lichota.pl/d1a94ad7-1f34-4a5f-a890-9be012d3a2d5.webm
+      media_content_type: music
+    entity_id: media_player.googlehome8430
+    action: media_player.play_media
+  - delay: 5
+  - data:
+      entity_id: media_player.googlehome8430
+      volume_level: 0.33
+    entity_id: media_player.googlehome8430
+    action: media_player.volume_set
+  mode: single
+  description: ''

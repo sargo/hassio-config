@@ -8,9 +8,16 @@
     above: '250'
   condition: []
   action:
-  - service: script.play_audiobook
-    data: {}
-    entity_id: media_player.googlehome8430
+  - service: media_player.volume_set
+    metadata: {}
+    data:
+      volume_level: 0.25
+    target:
+      entity_id: media_player.googlehome7904
+  - service: pyscript.radio_naukowe
+    metadata: {}
+    data:
+      entity_id: media_player.googlehome7904
   mode: single
 - id: '1629646080914'
   alias: On staircase movement
@@ -31,7 +38,8 @@
   description: ''
   trigger:
   - platform: state
-    entity_id: media_player.googlehome9885
+    entity_id:
+    - media_player.googlehome7904
     from: playing
   condition:
   - condition: numeric_state
@@ -66,7 +74,7 @@
     for: 00:05:00
   condition:
   - condition: state
-    entity_id: binary_sensor.boiler_heating_activated
+    entity_id: switch.boiler_heating_activated
     state: 'off'
   - condition: state
     entity_id: input_boolean.away_mode
@@ -87,7 +95,7 @@
     for: 00:05:00
   condition:
   - condition: state
-    entity_id: binary_sensor.boiler_heating_activated
+    entity_id: switch.boiler_heating_activated
     state: 'on'
   action:
   - service: mqtt.publish
@@ -128,11 +136,11 @@
     entity_id: sensor.boiler_total_uba_operating_time
     for: 00:15:00
   action:
-  - device_id: 26f771576afa0755ac0620c1529826d3
-    domain: mobile_app
-    type: notify
-    message: ' EMS-ESP disconnected from MQTT server!'
-    title: ''
+  - service: notify.notify
+    metadata: {}
+    data:
+      message: Piec gazowy - brak komunikacji
+      title: Piec gazowy - brak komunikacji
   mode: single
 - id: '1634371796871'
   alias: Away mode on
@@ -199,14 +207,22 @@
   description: ''
   trigger:
   - platform: numeric_state
-    entity_id: light.albert_podswietlenie_2
+    entity_id:
+    - light.albert_podswietlenie
     attribute: brightness
     above: '250'
   condition: []
   action:
-  - service: script.albert_play_random_podcast
-    data: {}
-    entity_id: media_player.googlehome8430
+  - service: media_player.volume_set
+    metadata: {}
+    data:
+      volume_level: 0.25
+    target:
+      entity_id: media_player.pokoj_alberta
+  - service: pyscript.radio_naukowe
+    metadata: {}
+    data:
+      entity_id: media_player.pokoj_alberta
   mode: single
 - id: '1667689079660'
   alias: 'Turn off siren '
@@ -217,6 +233,14 @@
     device_id: cca90954d9f8aae1f27c3e30d8fb5d0c
     entity_id: binary_sensor.gabinet_przycisk
     domain: binary_sensor
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_a_1
+    to: 'on'
+  - platform: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: ALARM-OFF
   condition: []
   action:
   - type: turn_off
@@ -230,6 +254,10 @@
   trigger:
   - platform: webhook
     webhook_id: iotcreators
+    allowed_methods:
+    - POST
+    - PUT
+    local_only: false
   condition: []
   action:
   - service: python_script.process_iotcreators
@@ -289,6 +317,10 @@
     device_id: bd8e09fc131784d98df8d4b46e60025a
     entity_id: switch.smart_plug_c_przelacznik
     domain: switch
+  - type: turn_on
+    device_id: 87706671d0b1bb2d61f2e5cb12ffde3b
+    entity_id: b24ce9fd1143e75e29fba9aaceb951f5
+    domain: switch
   mode: single
 - id: '1668864818364'
   alias: Turn off plant lamps
@@ -306,6 +338,10 @@
     device_id: bd8e09fc131784d98df8d4b46e60025a
     entity_id: switch.smart_plug_c_przelacznik
     domain: switch
+  - type: turn_off
+    device_id: 87706671d0b1bb2d61f2e5cb12ffde3b
+    entity_id: b24ce9fd1143e75e29fba9aaceb951f5
+    domain: switch
   mode: single
 - id: '1673344793491'
   alias: Garage door is open for more than 5 minutes
@@ -319,12 +355,56 @@
       hours: 0
       minutes: 5
       seconds: 0
+  - platform: state
+    entity_id:
+    - cover.garage_door
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - platform: state
+    entity_id:
+    - cover.garage_door
+    to: unknown
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - platform: state
+    entity_id:
+    - cover.garage_door
+    to: open
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+  - platform: state
+    entity_id:
+    - cover.garage_door
+    to: unavailable
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+  - platform: state
+    entity_id:
+    - cover.garage_door
+    to: unknown
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
   condition: []
   action:
   - service: notify.notify
     data:
       message: Brama garażowa jest otwarta przez ponad 5 minut!
       title: Brama otwarta ponad 5 min.
+      data:
+        actions:
+        - action: GARAGE-CLOSE
+          title: Zamknij bramę
   mode: single
 - id: '1674418181512'
   alias: Remote - Play RMF24
@@ -332,6 +412,10 @@
   trigger:
   - platform: mqtt
     topic: hass/script/rmf24
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_c_1
+    to: 'on'
   condition: []
   action:
   - service: media_player.play_media
@@ -384,12 +468,20 @@
   trigger:
   - platform: mqtt
     topic: hass/script/stop_player
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_a_3
+    to: 'on'
   condition: []
   action:
   - service: media_player.media_stop
     data: {}
     target:
-      device_id: fe99b17a2f07d38ab0f8e8ac3dc3a19e
+      entity_id:
+      - media_player.googlehome7904
+      - media_player.googlehome8430
+      - media_player.pokoj_alberta
+      - media_player.gora
   mode: single
 - id: '1674428765176'
   alias: Remote - Alarm off
@@ -397,6 +489,10 @@
   trigger:
   - platform: mqtt
     topic: hass/script/alarm_off
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_a_1
+    to: 'on'
   condition: []
   action:
   - type: turn_off
@@ -440,6 +536,10 @@
   trigger:
   - platform: webhook
     webhook_id: log
+    allowed_methods:
+    - POST
+    - PUT
+    local_only: false
   condition: []
   action:
   - service: logbook.log
@@ -469,50 +569,8 @@
       message: 'Pilot: niski poziom baterii'
   mode: single
 - *id001
-- *id001
-- id: '1676025900605'
-  alias: Remote - battery below 10%
-  description: ''
-  trigger:
-  - type: voltage
-    platform: device
-    device_id: 254bf975edff8b81bd787ccf66b82874
-    entity_id: sensor.pilot_bateria
-    domain: sensor
-    below: 10
-    for:
-      hours: 1
-      minutes: 0
-      seconds: 0
-  condition: []
-  action:
-  - service: notify.notify
-    data:
-      message: 'Pilot: bardzo niski poziom baterii'
-  mode: single
-- id: '1676277991301'
-  alias: TV - high power consumption
-  description: ''
-  trigger:
-  - type: power
-    platform: device
-    device_id: 23e3bb3f6727b4247a6e196fcdf52e81
-    entity_id: sensor.smart_plug_a_pobor_pradu
-    domain: sensor
-    above: 10
-    below: 20
-    for:
-      hours: 0
-      minutes: 30
-      seconds: 0
-  condition: []
-  action:
-  - service: notify.notify
-    data:
-      message: 'TV: wysoki pobór prądu w czuwaniu'
-  mode: single
 - id: '1676726112306'
-  alias: Bedroom extra button
+  alias: Bedroom - turn on floor lamp
   description: ''
   trigger:
   - type: powered
@@ -520,6 +578,10 @@
     device_id: 10b9b3fd17446c02f634bca965791307
     entity_id: binary_sensor.sypialnia_przycisk_dodatkowy
     domain: binary_sensor
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_b_2
+    to: 'on'
   condition: []
   action:
   - type: toggle
@@ -530,20 +592,21 @@
 - id: '1679142714960'
   alias: Laundry room security breach notification
   description: ''
-  trigger:
-  - platform: device
-    type: turned_on
+  triggers:
+  - type: turned_on
     device_id: fb6cad1c3bcbe3fd6c1a747e2b482a76
     entity_id: switch.pralnia_syrena
     domain: switch
-  condition: []
-  action:
-  - service: notify.notify
-    data:
+    trigger: device
+  conditions: []
+  actions:
+  - data:
       message: Włamanie do pralni!
-  - service: notify.persistent_notification
-    data:
-      message: Włamanie do pralni!
+      data:
+        actions:
+        - action: ALARM-OFF
+          title: Wyłącz alarm
+    action: notify.notify
   mode: single
 - id: '1679216934024'
   alias: Remote - Play Radio 357
@@ -577,6 +640,10 @@
   trigger:
   - platform: mqtt
     topic: hass/script/antyradio
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_c_3
+    to: 'on'
   condition: []
   action:
   - service: media_player.play_media
@@ -603,6 +670,10 @@
   trigger:
   - platform: mqtt
     topic: hass/script/rmfclassic
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_c_4
+    to: 'on'
   condition: []
   action:
   - service: media_player.play_media
@@ -668,6 +739,10 @@
   trigger:
   - platform: mqtt
     topic: hass/script/tokfm
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_c_2
+    to: 'on'
   condition: []
   action:
   - service: media_player.play_media
@@ -730,9 +805,34 @@
 - id: '1679249210102'
   alias: Pralka - set Pranie
   description: ''
-  trigger:
+  triggers:
   - type: power
-    platform: device
+    device_id: 719285c37ce5c8b3ff0fadd2b2fc4a6a
+    entity_id: 2cf26c4a4d0ea74a09ba51a88893c8ab
+    domain: sensor
+    trigger: device
+    for:
+      hours: 0
+      minutes: 3
+      seconds: 0
+    above: 10
+  conditions:
+  - condition: state
+    entity_id: input_select.pralka_status
+    state: Wyłączona
+  actions:
+  - data:
+      options: Pranie
+    target:
+      entity_id: input_select.pralka_status
+    action: input_select.set_options
+  mode: single
+- &id002
+  id: '1679249315725'
+  alias: Pralka - set Suszenie
+  description: ''
+  triggers:
+  - type: power
     device_id: 23e3bb3f6727b4247a6e196fcdf52e81
     entity_id: sensor.smart_plug_a_pobor_pradu
     domain: sensor
@@ -741,51 +841,499 @@
       hours: 0
       minutes: 3
       seconds: 0
-  condition:
+    trigger: device
+  conditions:
   - condition: state
-    entity_id: input_select.pralka_status
-    state: Wyłączona
-  action:
-  - service: input_select.set_options
-    data:
-      options: Pranie
-    target:
-      entity_id: input_select.pralka_status
-  mode: single
-- &id002
-  id: '1679249315725'
-  alias: Pralka - set Suszenie
-  description: ''
-  trigger:
-  - type: power
-    platform: device
-    device_id: 23e3bb3f6727b4247a6e196fcdf52e81
-    entity_id: sensor.smart_plug_a_pobor_pradu
-    domain: sensor
-    above: 700
-    for:
-      hours: 0
-      minutes: 3
-      seconds: 0
-    below: 1700
-  condition:
-  - condition: state
-    entity_id: input_select.pralka_status
-    state: Pranie
-  action:
-  - service: input_select.set_options
-    data:
+    entity_id: input_select.suszarka_status
+    state:
+    - Wyłączona
+  actions:
+  - data:
       options: Suszenie
+    action: input_select.set_options
     target:
-      entity_id: input_select.pralka_status
+      entity_id: input_select.suszarka_status
   mode: single
 - *id002
 - id: '1679249562821'
   alias: Pralka - set Wyłączona
   description: ''
-  trigger:
+  triggers:
   - type: power
+    device_id: 719285c37ce5c8b3ff0fadd2b2fc4a6a
+    entity_id: 2cf26c4a4d0ea74a09ba51a88893c8ab
+    domain: sensor
+    trigger: device
+    below: 5
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  conditions:
+  - condition: state
+    entity_id: input_select.pralka_status
+    state:
+    - Pranie
+  actions:
+  - data:
+      options: Wyłączona
+    target:
+      entity_id: input_select.pralka_status
+    action: input_select.set_options
+  - data:
+      message: Pranie zakończone
+    action: notify.notify
+  mode: single
+- id: '1699826439188'
+  alias: Bedroom - toggle RGB lamp
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_b_1
+    to: 'on'
+  condition: []
+  action:
+  - type: toggle
+    device_id: 10b9b3fd17446c02f634bca965791307
+    entity_id: f0e22bae1f39bc303101648d16ae581c
+    domain: light
+  mode: single
+- id: '1699826767919'
+  alias: Bedroom - cycle color
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_b_2
+    to: 'on'
+  condition: []
+  action:
+  - device_id: 10b9b3fd17446c02f634bca965791307
+    domain: select
+    entity_id: 015183b0a609eeede1b944a6ce337dc4
+    type: select_next
+    cycle: true
+  mode: single
+- id: '1699829717415'
+  alias: Disk usage warning
+  description: ''
+  trigger:
+  - platform: numeric_state
+    entity_id:
+    - sensor.disk_use_percent
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    above: 50
+  condition: []
+  action:
+  - service: notify.notify
+    data:
+      message: Mało miejsca na dysku na nagrania z kamery
+      title: Mało miejsca na dysku
+  - service: notify.persistent_notification
+    data:
+      message: Mało miejsca na dysku na nagrania z kamery
+      title: Mało miejsca na dysku
+  mode: single
+- id: '1699915663447'
+  alias: Salon - beam light ON bind
+  description: ''
+  trigger:
+  - platform: device
+    type: turned_on
+    device_id: e11731847abf64b75f9f8b6b887a24e4
+    entity_id: 9749a753574a3c4186947a003de8477f
+    domain: light
+  - platform: device
+    type: turned_on
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: dbe65cc83cb7398457ab91e06e9d35d8
+    domain: switch
+  condition: []
+  action:
+  - type: turn_on
+    device_id: e11731847abf64b75f9f8b6b887a24e4
+    entity_id: 9749a753574a3c4186947a003de8477f
+    domain: light
+  - type: turn_on
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: dbe65cc83cb7398457ab91e06e9d35d8
+    domain: switch
+  mode: single
+- id: '1699915750060'
+  alias: Salon - beam light OFF bind
+  description: ''
+  trigger:
+  - platform: device
+    type: turned_off
+    device_id: e11731847abf64b75f9f8b6b887a24e4
+    entity_id: 9749a753574a3c4186947a003de8477f
+    domain: light
+  - platform: device
+    type: turned_off
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: dbe65cc83cb7398457ab91e06e9d35d8
+    domain: switch
+  condition: []
+  action:
+  - type: turn_off
+    device_id: e11731847abf64b75f9f8b6b887a24e4
+    entity_id: 9749a753574a3c4186947a003de8477f
+    domain: light
+  - type: turn_off
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: dbe65cc83cb7398457ab91e06e9d35d8
+    domain: switch
+  mode: single
+- id: '1699915906381'
+  alias: Salon - dining lamp ON bind
+  description: ''
+  triggers:
+  - type: turned_on
+    device_id: 1e65ab64e3d208ab721801cb2f9fad79
+    entity_id: 0bd155dabe413e62139b47b644174e73
+    domain: switch
+    trigger: device
+  - type: turned_on
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1ae23e2665ede2ee46f2da38b8806b0d
+    domain: switch
+    trigger: device
+  conditions: []
+  actions:
+  - type: turn_on
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1ae23e2665ede2ee46f2da38b8806b0d
+    domain: switch
+  - type: turn_on
+    device_id: 1e65ab64e3d208ab721801cb2f9fad79
+    entity_id: 0bd155dabe413e62139b47b644174e73
+    domain: switch
+  mode: single
+- id: '1699915952695'
+  alias: Salon - dining lamp OFF bind
+  description: ''
+  triggers:
+  - type: turned_off
+    device_id: 1e65ab64e3d208ab721801cb2f9fad79
+    entity_id: 0bd155dabe413e62139b47b644174e73
+    domain: switch
+    trigger: device
+  - type: turned_off
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1ae23e2665ede2ee46f2da38b8806b0d
+    domain: switch
+    trigger: device
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1ae23e2665ede2ee46f2da38b8806b0d
+    domain: switch
+  - type: turn_off
+    device_id: 1e65ab64e3d208ab721801cb2f9fad79
+    entity_id: 0bd155dabe413e62139b47b644174e73
+    domain: switch
+  mode: single
+- id: '1699916147987'
+  alias: Salon - plant lamp ON bind
+  description: ''
+  trigger:
+  - platform: device
+    type: turned_on
+    device_id: 45d6deefce11be4f0cf4e8a7e4fb145b
+    entity_id: 845b739c9f2fb4939a0ecea914851145
+    domain: switch
+  - platform: device
+    type: turned_on
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1c8d627ae65c390a6072285a449791f5
+    domain: switch
+  condition: []
+  action:
+  - type: turn_on
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1c8d627ae65c390a6072285a449791f5
+    domain: switch
+  - type: turn_on
+    device_id: 45d6deefce11be4f0cf4e8a7e4fb145b
+    entity_id: 845b739c9f2fb4939a0ecea914851145
+    domain: switch
+  mode: single
+- id: '1699916187702'
+  alias: Salon - plant lamp OFF bind
+  description: ''
+  trigger:
+  - platform: device
+    type: turned_off
+    device_id: 45d6deefce11be4f0cf4e8a7e4fb145b
+    entity_id: 845b739c9f2fb4939a0ecea914851145
+    domain: switch
+  - platform: device
+    type: turned_off
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1c8d627ae65c390a6072285a449791f5
+    domain: switch
+  condition: []
+  action:
+  - type: turn_off
+    device_id: ec376cda4739323bb3874e7e52dfd62d
+    entity_id: 1c8d627ae65c390a6072285a449791f5
+    domain: switch
+  - type: turn_off
+    device_id: 45d6deefce11be4f0cf4e8a7e4fb145b
+    entity_id: 845b739c9f2fb4939a0ecea914851145
+    domain: switch
+  mode: single
+- id: '1702980103370'
+  alias: Recordings cleanup
+  description: ''
+  trigger:
+  - platform: time
+    at: 08:00:00
+  condition: []
+  action:
+  - service: shell_command.cleanup_recordings_shell
+    data: {}
+  mode: single
+- id: '1703068290505'
+  alias: Remote - turn on vacuum cleaner
+  description: ''
+  trigger:
+  - platform: mqtt
+    topic: hass/script/turn_on_vacuum_cleaner
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_a_2
+    to: 'on'
+  condition: []
+  action:
+  - device_id: ccca19cdfc75cc3d117474b44b977b09
+    domain: vacuum
+    entity_id: a111668d372205e2cf08df98391a3c96
+    type: clean
+  mode: single
+- id: '1713722061701'
+  alias: Garage door - close
+  description: ''
+  trigger:
+  - platform: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: GARAGE-CLOSE
+  condition: []
+  action:
+  - service: script.close_garage_door
+    metadata: {}
+    data: {}
+  mode: single
+- id: '1713723260630'
+  alias: Living room - evening TV
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - media_player.living_room_tv
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 5
+    to: playing
+  - platform: sun
+    event: sunset
+    offset: 0
+  condition:
+  - condition: sun
+    after: sunset
+  - condition: state
+    entity_id: media_player.living_room_tv
+    state: playing
+  action:
+  - service: notify.notify
+    metadata: {}
+    data:
+      message: Wieczorny seans TV
+      data:
+        actions:
+        - action: TV-LAMPS
+          title: Ustaw oświetlenie
+  mode: single
+- id: '1713723672108'
+  alias: Living room - TV time lights
+  description: ''
+  triggers:
+  - event_type: mobile_app_notification_action
+    event_data:
+      action: TV-LAMPS
+    trigger: event
+  conditions: []
+  actions:
+  - metadata: {}
+    data: {}
+    target:
+      entity_id:
+      - switch.smart_plug_h_0
+      - switch.smart_switch_a_4
+      - switch.smart_plug_f_1
+      - switch.smart_plug_n_1
+      - switch.smart_plug_p_1
+    action: switch.turn_off
+  - metadata: {}
+    data: {}
+    target:
+      entity_id: light.lampa_na_belce_led
+    action: light.turn_on
+  mode: single
+- id: '1713859990006'
+  alias: Sleeping sounds - notification
+  description: ''
+  trigger:
+  - platform: time
+    at: '21:30:00'
+  condition: []
+  action:
+  - service: notify.notify
+    metadata: {}
+    data:
+      message: Czas na sen
+      data:
+        actions:
+        - action: SLEEP-SOUNDS
+          title: Dźwięki do snu
+  mode: single
+- id: '1713860179744'
+  alias: Sleeping sounds - play
+  description: ''
+  trigger:
+  - platform: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: SLEEP-SOUNDS
+  condition: []
+  action:
+  - service: media_player.volume_set
+    metadata: {}
+    data:
+      volume_level: 0.3
+    target:
+      entity_id: media_player.gora
+  - service: media_player.play_media
+    target:
+      entity_id: media_player.gora
+    data:
+      media_content_id: https://d3ctxlq1ktw2nl.cloudfront.net/staging/2023-3-6/322536947-44100-2-169046a34ce58824.mp3
+      media_content_type: audio/mpeg
+    metadata: {}
+  mode: single
+- id: '1726429547537'
+  alias: Bedroom - turn lights off
+  description: ''
+  trigger:
+  - type: powered
     platform: device
+    device_id: 10b9b3fd17446c02f634bca965791307
+    entity_id: binary_sensor.sypialnia_przycisk_dodatkowy
+    domain: binary_sensor
+  - platform: state
+    entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_b_3
+    to: 'on'
+  condition: []
+  action:
+  - type: turn_off
+    device_id: 88a3032872ca555d07799a6305e691cf
+    entity_id: e6131871923580900925f5b2ba029921
+    domain: switch
+  - type: turn_off
+    device_id: c61dec56b3bb72b30d75fe342de74d96
+    entity_id: c771322e5d2e9d01d67fa33306a43673
+    domain: switch
+  - type: turn_off
+    device_id: c61dec56b3bb72b30d75fe342de74d96
+    entity_id: d570bd27d443fdc82006abad1f0e21c6
+    domain: switch
+  - type: turn_off
+    device_id: 10b9b3fd17446c02f634bca965791307
+    entity_id: f0e22bae1f39bc303101648d16ae581c
+    domain: light
+  - type: turn_off
+    device_id: bd8e09fc131784d98df8d4b46e60025a
+    entity_id: cd6d2f12e7d1be06a18da9b81ce8327d
+    domain: switch
+  mode: single
+- id: '1732873872847'
+  alias: Safe box - open (NFC tag)
+  description: ''
+  triggers:
+  - trigger: tag
+    tag_id: d9398c57-66ae-44e5-a707-549cd18dca59
+  conditions: []
+  actions:
+  - device_id: 2b07b88d6274fbb869dec6d04e3c4b0f
+    domain: button
+    entity_id: 90ce8eeb5a7aa6d52db1b49947d6d60c
+    type: press
+  mode: single
+- id: '1740350469866'
+  alias: Syrena (NFC tag) - turn off alarm
+  description: ''
+  triggers:
+  - trigger: tag
+    tag_id: 223cb547-dba4-4956-aa06-46f78e8ea080
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: fb6cad1c3bcbe3fd6c1a747e2b482a76
+    entity_id: ec96e644c606874365e6484ea5d75549
+    domain: switch
+  - type: turn_off
+    device_id: fb6cad1c3bcbe3fd6c1a747e2b482a76
+    entity_id: 93b525f30679125d2bf26df78ff5f253
+    domain: switch
+  mode: single
+- id: '1740361726184'
+  alias: Uwaga! Włamanie!
+  description: ''
+  triggers:
+  - topic: hass/script/alarm_off
+    trigger: mqtt
+  - entity_id:
+    - binary_sensor.bt_rf_bridge_przycisk_a_1
+    to: 'on'
+    trigger: state
+  conditions: []
+  actions:
+  - action: media_player.volume_set
+    metadata: {}
+    data:
+      volume_level: 1
+    target:
+      device_id:
+      - 130812e06c6219ea2d48a824f589b21b
+      - fe99b17a2f07d38ab0f8e8ac3dc3a19e
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.gora
+    data:
+      media_content_id: https://s3.eu-west-1.amazonaws.com/audio.lichota.pl/syrena.mp3
+      media_content_type: music
+    metadata: {}
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.googlehome8430
+    data:
+      media_content_id: https://s3.eu-west-1.amazonaws.com/audio.lichota.pl/syrena.mp3
+      media_content_type: music
+    metadata: {}
+  mode: single
+- id: '1778877739854'
+  alias: Suszarka - set Wyłączona
+  description: ''
+  triggers:
+  - type: power
     device_id: 23e3bb3f6727b4247a6e196fcdf52e81
     entity_id: sensor.smart_plug_a_pobor_pradu
     domain: sensor
@@ -793,23 +1341,24 @@
       hours: 0
       minutes: 5
       seconds: 0
-    below: 1
-  condition:
-  - condition: or
-    conditions:
-    - condition: state
-      entity_id: input_select.pralka_status
-      state: Pranie
-    - condition: state
-      entity_id: input_select.pralka_status
-      state: Suszenie
-  action:
-  - service: input_select.set_options
-    data:
+    below: 5
+    trigger: device
+  conditions:
+  - condition: state
+    entity_id: input_select.suszarka_status
+    state:
+    - Suszenie
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  actions:
+  - data:
       options: Wyłączona
+    action: input_select.set_options
     target:
-      entity_id: input_select.pralka_status
-  - service: notify.notify
-    data:
-      message: Pranie gotowe do wyjęcia
+      entity_id: input_select.suszarka_status
+  - data:
+      message: Suszenie zakończone
+    action: notify.notify
   mode: single

@@ -6,20 +6,32 @@ homeassistant:
     media: /media/data
     recording: /media/data/recordings
 
-http:
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 127.0.0.1
+logger:
+  default: warning
+  logs:
+    homeassistant.components.mqtt: debug
 
 frontend:
   extra_module_url:
-    - /hacsfiles/lovelace-card-mod/card-mod.js
+    # Musi być identyczny z zasobem dashboardu (Settings > Dashboards > Resources).
+    # Po aktualizacji card-mod w Marketplace sprawdź, czy ?v= się nie zmienił.
+    - /local/community/lovelace-card-mod/card-mod.js?v=190927524-v4.2.1
+
+device_tracker:
+  - platform: bluetooth_le_tracker
 
 sensor:
   - platform: history_stats
     name: "Dzisiejszy czas TV"
     entity_id: media_player.living_room_tv
     state: "playing"
+    type: time
+    start: "{{ now().replace(hour=0, minute=0, second=0) }}"
+    end: "{{ now() }}"
+  - platform: history_stats
+    name: "Dzisiejszy czas gorącej wody"
+    entity_id: binary_sensor.boiler_tapwater_active
+    state: "on"
     type: time
     start: "{{ now().replace(hour=0, minute=0, second=0) }}"
     end: "{{ now() }}"
@@ -30,34 +42,98 @@ sensor:
       minutes: 5
     entities:
       - sensor.dom_pobor_pradu
-  - platform: systemmonitor
-    resources:
-      - type: disk_use_percent
-      - type: memory_use_percent
-      - type: swap_use_percent
-      - type: processor_temperature
-      - type: processor_use
 
-cover:
-  - platform: template
-    covers:
-      garage_door:
-        device_class: garage
-        friendly_name: "Garaż - Brama"
-        unique_id: "sensor.garage_door"
-        value_template: "{{ None }}"
-        open_cover:
-          service: script.open_garage_door
-        close_cover:
-          service: script.close_garage_door
-        stop_cover:
-          service: script.stop_garage_door
   
 template:
+  - cover:
+      - name: "Garaż - Brama"
+        unique_id: "sensor.garage_door"
+        device_class: garage
+        state: "{{ None }}"
+        open_cover:
+          - action: script.open_garage_door
+        close_cover:
+          - action: script.close_garage_door
+        stop_cover:
+          - action: script.stop_garage_door
+  - trigger:
+      - platform: time_pattern
+        hours: "/3"
+      - platform: homeassistant
+        event: start
+    action:
+      - service: weather.get_forecasts
+        data:
+          entity_id: weather.dom
+          type: daily
+        response_variable: forecast_data
+    sensor:
+      # Dzisiaj
+      - name: "Prognoza dziś temperatura"
+        unique_id: forecast_today_temp
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][0]['temperature'] | default(0) }}
+
+      - name: "Prognoza dziś stan"
+        unique_id: forecast_today_condition
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][0]['condition'] | default('unknown') }}
+
+      - name: "Prognoza dziś opady"
+        unique_id: forecast_today_precip
+        unit_of_measurement: "mm"
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][0]['precipitation'] | default(0) }}
+
+      # Jutro
+      - name: "Prognoza jutro temperatura"
+        unique_id: forecast_tomorrow_temp
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][1]['temperature'] | default(0) }}
+
+      - name: "Prognoza jutro stan"
+        unique_id: forecast_tomorrow_condition
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][1]['condition'] | default('unknown') }}
+
+      - name: "Prognoza jutro opady"
+        unique_id: forecast_tomorrow_precip
+        unit_of_measurement: "mm"
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][1]['precipitation'] | default(0) }}
+
+      # Pojutrze
+      - name: "Prognoza pojutrze temperatura"
+        unique_id: forecast_day_after_temp
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][2]['temperature'] | default(0) }}
+
+      - name: "Prognoza pojutrze stan"
+        unique_id: forecast_day_after_condition
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][2]['condition'] | default('unknown') }}
+
+      - name: "Prognoza pojutrze opady"
+        unique_id: forecast_day_after_precip
+        unit_of_measurement: "mm"
+        state: >
+          {{ forecast_data['weather.dom']['forecast'][2]['precipitation'] | default(0) }}
+
   - sensor:
     - name: 'Conibase balance'
       unique_id: 'sensor.coinbase_balance'
-      state: '{{ ((states.sensor.coinbase_staked_ada.state | float * states.sensor.ada_exchange_rate.state | float + states.sensor.coinbase_eth_wallet.state | float * states.sensor.eth_exchange_rate.state | float)) | round(2) }}'
+      state: >-
+        {{ (states('sensor.coinbase_sol_wallet') | float(0) * states('sensor.sol_exchange_rate') | float(0)
+          + states('sensor.coinbase_eth_wallet') | float(0) * states('sensor.eth_exchange_rate_2') | float(0)) | round(2) }}
+      availability: >-
+        {{ has_value('sensor.coinbase_sol_wallet') and has_value('sensor.sol_exchange_rate')
+           and has_value('sensor.coinbase_eth_wallet') and has_value('sensor.eth_exchange_rate_2') }}
       unit_of_measurement: 'PLN'
     - name: 'Garaż - Temperatura'
       unique_id: 'sensor.garage_temperature'
@@ -79,6 +155,14 @@ template:
       state: '{{ None }}'
       unit_of_measurement: 'Ω'
       device_class: 'gas'
+
+#    - name: 'Garaż - Bateria'
+#      unique_id: 'sensor.garage_battery'
+#      state: '{{ None }}'
+#      unit_of_measurement: '%'
+#      device_class: 'battery'
+#      icon: 'mdi:battery-50'
+
   - binary_sensor:
     - name: 'Garaż - Samochód'
       unique_id: 'sensor.garage_car_presence'
@@ -86,30 +170,29 @@ template:
       device_class: 'occupancy'
       icon: 'mdi:car'
 
-
 rest_command:
   open_garage_door:
-    url: "https://api.scs.iot.telekom.com/m2m/endpoints/IMEI%3A---------------/downlinkMsg/0/data"
-    username: "------------------------"
-    password: "----------------"
+    url: "https://api.scs.iot.telekom.com/m2m/endpoints/IMEI%3A351358811485033/downlinkMsg/0/data"
+    username: "API_CON_0000002919_0d3ff"
+    password: !secret garage_api_password
     method: put
     content_type: "application/json"
     headers:
       accept: "application/json"
     payload: '{"resourceValue":"garage-door-open"}'
   close_garage_door:
-    url: "https://api.scs.iot.telekom.com/m2m/endpoints/IMEI%3A---------------/downlinkMsg/0/data"
-    username: "------------------------"
-    password: "----------------"
+    url: "https://api.scs.iot.telekom.com/m2m/endpoints/IMEI%3A351358811485033/downlinkMsg/0/data"
+    username: "API_CON_0000002919_0d3ff"
+    password: !secret garage_api_password
     method: put
     content_type: "application/json"
     headers:
       accept: "application/json"
     payload: '{"resourceValue":"garage-door-close"}'
   stop_garage_door:
-    url: "https://api.scs.iot.telekom.com/m2m/endpoints/IMEI%3A---------------/downlinkMsg/0/data"
-    username: "------------------------"
-    password: "----------------"
+    url: "https://api.scs.iot.telekom.com/m2m/endpoints/IMEI%3A351358811485033/downlinkMsg/0/data"
+    username: "API_CON_0000002919_0d3ff"
+    password: !secret garage_api_password
     method: put
     content_type: "application/json"
     headers:
@@ -117,7 +200,8 @@ rest_command:
     payload: '{"resourceValue":"garage-door-click"}'
 
 shell_command:
-  record_staircase_shell: '/home/homeassistant/bin/record_staircase.sh {{ state_attr("camera.wejscie_kamera", "access_token") }}'
+  record_staircase_shell: 'ffmpeg -hide_banner -use_wallclock_as_timestamps 1 -i http://10.10.0.105:8888 -r 5 -vsync 0 -c copy -frames:v 150 -metadata:s:v:0 rotate=270 /media/data/recordings/staircase_$(date +"%Y%m%d%H%M%S").mp4'
+  cleanup_recordings_shell: 'find /media/data/recordings -type f -name *.mp4 -mtime +20 -exec rm {} +'
 
 python_script:
 

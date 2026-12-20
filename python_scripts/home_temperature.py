@@ -11,9 +11,8 @@ sensors = {
     "albert_room": "sensor.albert_temperatura",
     "wiktor_room": "sensor.wiktor_temperatura",
     "bedroom": "sensor.sypialnia_temperatura",
-    "bathroom": "sensor.dallas_sensor_28_ff64_1e0f_7ac5_2",
+    "bathroom": "sensor.temperaturesensor_28_ff64_1e0f_7ac5",
     "office_room": "sensor.gabinet_temperatura",
-    "toilet": "sensor.toaleta_temperatura",
 }
 
 outputs = {
@@ -22,8 +21,7 @@ outputs = {
     "wiktor_room": "input_select.wiktor_strefa_temperatury",
     "bedroom": "input_select.sypialnia_strefa_temperatury",
     "bathroom": "input_select.lazienka_strefa_temperatury",
-    "office_room": "input_select.gabinet_strefa_temperatury",
-    "toilet": "input_select.toaleta_strefa_temperatury",
+    "office_room": "input_select.gabinet_strefa_temperatury"
 }
 
 desired_temps = {
@@ -51,10 +49,6 @@ desired_temps = {
     "office_room": [
       {"from": 10, "to": 18, "temp": 21.5},
       {"temp": 20},
-    ],
-    "toilet": [
-      {"from": 21, "to": 23, "temp": 21.5},
-      {"temp": 19.5},
     ],
 }
 
@@ -102,7 +96,13 @@ def get_temp(sensor_id, room_id):
   try:
     return float(state.state)
   except (ValueError, TypeError):
-    logger.warning("Could not parse temperature of %s, raw value is %s", room_id, state.state)
+    if room_id != 'outside':
+      logger.warning("Could not parse temperature of %s, raw value is %s", room_id, state.state)
+    
+    try:
+      return float(state.attributes['temperature'])
+    except (ValueError, TypeError, KeyError):
+      pass
 
 
 def get_current_temps():
@@ -138,12 +138,31 @@ def is_day():
 
 def set_heating_temp():
   # see: https://www.buderus.com/ocsmedia/optimized/full/o228308v52_6720813494.pdf page 51
-  outside_temp = get_temp("sensor.dom_temperature", "outside")
+  #outside_temp = get_temp("sensor.dom_temperature", "outside")
+  outside_temp = get_temp("weather.dom", "outside") or 0
+  boost_temp = get_temp("input_number.heating_boost_temperature", "boost")
 
-  if outside_temp < 0:
-    heating_temp = round(45 - 1.5 * outside_temp)
+  # OLD heating curve
+  #if outside_temp < 0:
+  #  heating_temp = round(45 - 1.5 * outside_temp)
+  #else:
+  #  heating_temp = round(45 - outside_temp)
+  
+  # Improved heating curve with better transitions
+  if outside_temp > 5:
+    # Gentle slope for mild weather
+    heating_temp = round(45 - 1.0 * outside_temp)
+  elif outside_temp >= 0:
+    # Transition zone: +5 to 0°C
+    heating_temp = round(48 - 1.4 * outside_temp)
+  elif outside_temp >= -8:
+    # Cold weather: 0 to -8°C (your "ok" range)
+    heating_temp = round(48 - 1.0 * outside_temp)
   else:
-    heating_temp = round(45 - outside_temp)
+    # Very cold: below -8°C (reduce slope to avoid overheating)
+    heating_temp = round(56 - 0.5 * (outside_temp + 8))
+
+  heating_temp = heating_temp + boost_temp
 
   if is_day():
     heating_temp = heating_temp + DAY_TEMP_INC
