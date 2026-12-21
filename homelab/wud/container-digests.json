@@ -1,0 +1,6 @@
+{
+  "immich_postgres": {"watchdigest": true},
+  "immich_redis": {"watchdigest": true},
+  "mosquitto": {"watchdigest": true},
+  "nginx": {"watchdigest": true}
+}

@@ -1362,3 +1362,55 @@
       message: Suszenie zakończone
     action: notify.notify
   mode: single
+- id: wud_new_container_version
+  alias: Kontenery - nowa wersja obrazu (WUD)
+  description: Powiadamia, gdy WUD znajdzie nową wersję obrazu kontenera
+  triggers:
+  - trigger: state
+    entity_id:
+    - update.wud_container_local_homeassistant
+    - update.wud_container_local_esphome
+    - update.wud_container_local_immich_server
+    - update.wud_container_local_immich_machine_learning
+    - update.wud_container_local_immich_postgres
+    - update.wud_container_local_immich_redis
+    - update.wud_container_local_audiobookshelf
+    - update.wud_container_local_mosquitto
+    - update.wud_container_local_nginx
+    - update.wud_container_local_file_editor
+    - update.wud_container_local_wud
+    from: 'off'
+    to: 'on'
+  - trigger: state
+    entity_id:
+    - update.wud_container_local_homeassistant
+    - update.wud_container_local_esphome
+    - update.wud_container_local_immich_server
+    - update.wud_container_local_immich_machine_learning
+    - update.wud_container_local_immich_postgres
+    - update.wud_container_local_immich_redis
+    - update.wud_container_local_audiobookshelf
+    - update.wud_container_local_mosquitto
+    - update.wud_container_local_nginx
+    - update.wud_container_local_file_editor
+    - update.wud_container_local_wud
+    attribute: latest_version
+    id: newer
+  conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.to_state is not none
+         and trigger.to_state.state == 'on'
+         and trigger.from_state.state in ['on', 'off']
+         and trigger.to_state.attributes.latest_version is not none
+         and (trigger.id != 'newer' or trigger.from_state.state == 'on') }}
+  actions:
+  - action: notify.notify
+    data:
+      title: Nowa wersja kontenera
+      message: >-
+        {{ trigger.to_state.entity_id | replace('update.wud_container_local_', '') }}:
+        {{ trigger.to_state.attributes.installed_version }} →
+        {{ trigger.to_state.attributes.latest_version }}
+  mode: queued
+  max: 20

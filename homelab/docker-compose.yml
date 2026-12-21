@@ -1,0 +1,197 @@
+# Homelab stack na orangeha (10.10.0.103) – zastępuje Home Assistant Supervised.
+# Uruchamianie: cd /opt/homelab && docker compose up -d
+# ESPHome (bez autostartu): docker compose --profile esphome up -d esphome
+# Certyfikat: /opt/homelab/scripts/cert-renew.sh (timer systemd cert-renew.timer)
+name: homelab
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:2026.12.2
+    network_mode: host
+    privileged: true
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Warsaw
+    volumes:
+      - /opt/homelab/ha:/config
+      - /usr/share/hassio/media:/media
+      - /usr/share/hassio/share:/share
+      - /usr/share/hassio/ssl:/ssl:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    depends_on:
+      - mosquitto
+
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "1884:1884"
+      - "8883:8883"
+      - "8884:8884"
+    volumes:
+      - /opt/homelab/mosquitto/config:/mosquitto/config
+      - /opt/homelab/mosquitto/data:/mosquitto/data
+      # kopia /usr/share/hassio/ssl z właścicielem 1883 (mosquitto nie czyta klucza roota)
+      - /opt/homelab/mosquitto/certs:/mosquitto/certs:ro
+
+  esphome:
+    container_name: esphome
+    image: ghcr.io/esphome/esphome:2026.12.1
+    network_mode: host
+    restart: "no"
+    profiles: ["esphome"]
+    environment:
+      TZ: Europe/Warsaw
+    volumes:
+      - /opt/homelab/ha/esphome:/config
+      - /etc/localtime:/etc/localtime:ro
+
+  audiobookshelf:
+    container_name: audiobookshelf
+    image: ghcr.io/advplyr/audiobookshelf:2.38.0
+    restart: unless-stopped
+    ports:
+      - "13379:80"
+    environment:
+      TZ: Europe/Warsaw
+      CONFIG_PATH: /config
+      METADATA_PATH: /config/metadata
+    volumes:
+      - /opt/homelab/audiobookshelf/config:/config
+      - /opt/homelab/audiobookshelf/backup:/backup
+      - /usr/share/hassio/media:/media
+      - /usr/share/hassio/share:/share
+
+  immich-server:
+    container_name: immich_server
+    image: ghcr.io/immich-app/immich-server:v3.4.2
+    restart: unless-stopped
+    ports:
+      - "8886:2283"
+    env_file: immich.env
+    environment:
+      IMMICH_MEDIA_LOCATION: /media/storage/immich
+    volumes:
+      # ścieżki w bazie mają postać /media/storage/immich/... – nie zmieniać
+      - /usr/share/hassio/media/storage/immich:/media/storage/immich
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      immich-redis:
+        condition: service_healthy
+      immich-database:
+        condition: service_healthy
+
+  immich-machine-learning:
+    container_name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    restart: unless-stopped
+    env_file: immich.env
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
+      MACHINE_LEARNING_MODEL_TTL: "300"
+      MACHINE_LEARNING_WORKER_TIMEOUT: "300"
+    volumes:
+      - immich-model-cache:/cache
+
+  immich-redis:
+    container_name: immich_redis
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+    restart: unless-stopped
+    healthcheck:
+      test: redis-cli ping | grep -q PONG || exit 1
+
+  immich-database:
+    container_name: immich_postgres
+    # te same wersje rozszerzeń co w dodatku (PG16, vchord 0.3.0, pgvector 0.8.1)
+    image: ghcr.io/immich-app/postgres:16-vectorchord0.3.0-pgvector0.8.1-pgvectors0.2.1
+    restart: unless-stopped
+    env_file: immich.env
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: immich
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      DB_STORAGE_TYPE: HDD
+    shm_size: 128mb
+    volumes:
+      - /opt/homelab/immich/postgres:/var/lib/postgresql/data
+
+  nginx:
+    # Odpowiednik dodatku "NGINX Home Assistant SSL proxy"
+    container_name: nginx
+    image: nginx:stable-alpine
+    network_mode: host
+    # always: wstaje po reboocie także wtedy, gdy był zatrzymany (np. w trakcie odnawiania certyfikatu)
+    restart: always
+    volumes:
+      - /opt/homelab/nginx/conf.d:/etc/nginx/conf.d:ro
+      - /opt/homelab/nginx/data:/data
+      - /usr/share/hassio/share:/share:ro
+      - /usr/share/hassio/ssl:/ssl:ro
+    depends_on:
+      - homeassistant
+
+  certbot:
+    # Odpowiednik dodatku Let's Encrypt; uruchamiany tylko przez scripts/cert-renew.sh
+    container_name: certbot
+    image: certbot/certbot:v5.12.1
+    network_mode: host
+    profiles: ["certbot"]
+    volumes:
+      - /opt/homelab/letsencrypt:/data
+
+  file-editor:
+    # Odpowiednik dodatku "File editor": http://10.10.0.103:3218 (tylko LAN, login z .env)
+    container_name: file-editor
+    image: causticlab/hass-configurator-docker:0.6.0
+    restart: unless-stopped
+    ports:
+      - "3218:3218"
+    environment:
+      HC_BASEPATH: /config
+      HC_ENFORCE_BASEPATH: "true"
+      HC_GIT: "true"
+      HC_DIRSFIRST: "false"
+      HC_IGNORE_PATTERN: "__pycache__,.cloud,.storage,deps"
+      HC_USERNAME: ${HC_USERNAME}
+      HC_PASSWORD: ${HC_PASSWORD}
+      HC_ALLOWED_NETWORKS: "10.10.0.0/24,127.0.0.1/32,172.16.0.0/12"
+    volumes:
+      - /opt/homelab/ha:/config
+
+  wud:
+    # What's Up Docker: pilnuje nowych wersji obrazów i wystawia encje update w HA przez MQTT.
+    # Panel: http://10.10.0.103:3000 (tylko LAN). Tylko powiadamia, sam niczego nie aktualizuje.
+    container_name: wud
+    image: ghcr.io/getwud/wud:9.11.0
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: wud/wud.env   # konto admina, hasło MQTT, sekret sesji
+    environment:
+      TZ: Europe/Warsaw
+      WUD_WATCHER_LOCAL_CRON: "0 */6 * * *"
+      # także zatrzymane kontenery (esphome nie startuje sam)
+      WUD_WATCHER_LOCAL_WATCHALL: "true"
+      # stare, nieużywane kontenery spoza compose
+      WUD_WATCHER_LOCAL_EXCLUDE: "^(frosty_poitras|infallible_hamilton)$$"
+      WUD_WATCHER_LOCAL_CONTAINERTAGS__FILE: /config/container-tags.json
+      WUD_WATCHER_LOCAL_CONTAINERDIGESTS__FILE: /config/container-digests.json
+      WUD_TRIGGER_MQTT_HASS_URL: mqtt://mosquitto:1883
+      WUD_TRIGGER_MQTT_HASS_CLIENTID: wud
+      WUD_TRIGGER_MQTT_HASS_HASS_ENABLED: "true"
+      WUD_TRIGGER_MQTT_HASS_HASS_DISCOVERY: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /opt/homelab/wud/store:/store
+      - /opt/homelab/wud/container-tags.json:/config/container-tags.json:ro
+      - /opt/homelab/wud/container-digests.json:/config/container-digests.json:ro
+    depends_on:
+      - mosquitto
+
+volumes:
+  immich-model-cache:

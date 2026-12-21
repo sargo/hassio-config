@@ -14,3 +14,4 @@ tts/
 .cache/
 custom_components/
 www/community/
+*.env

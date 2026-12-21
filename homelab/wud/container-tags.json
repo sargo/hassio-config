@@ -1,0 +1,13 @@
+{
+  "homeassistant": {"taginclude": "^\\d{4}\\.\\d+\\.\\d+$"},
+  "esphome": {"taginclude": "^\\d{4}\\.\\d+\\.\\d+$"},
+  "immich_server": {"taginclude": "^v\\d+\\.\\d+\\.\\d+$"},
+  "immich_machine_learning": {"taginclude": "^v\\d+\\.\\d+\\.\\d+$"},
+  "immich_postgres": {"taginclude": "^16-vectorchord0\\.3\\.0-pgvector0\\.8\\.1-pgvectors0\\.2\\.1$"},
+  "immich_redis": {"taginclude": "^9$"},
+  "audiobookshelf": {"taginclude": "^\\d+\\.\\d+\\.\\d+$"},
+  "file-editor": {"taginclude": "^\\d+\\.\\d+\\.\\d+$"},
+  "mosquitto": {"taginclude": "^2$"},
+  "nginx": {"taginclude": "^stable-alpine$"},
+  "wud": {"taginclude": "^\\d+\\.\\d+\\.\\d+$"}
+}
